@@ -70,3 +70,39 @@
   when: test_kibana.status == 401
   changed_when: true
   no_log: true
+
+# Kibana se connecte à Elasticsearch avec kibana_system.
+# ssl verificationmode none : le certificat d'Elasticsearch est auto-signé.
+# La clé de chiffrement est obligatoire pour les règles d'alerte (rôle soc_config).
+- name: Conteneur Kibana
+  community.docker.docker_container:
+    name: CT-kibana
+    hostname: CT-kibana
+    image: "docker.elastic.co/kibana/kibana:{{ elk_version }}"
+    restart_policy: unless-stopped
+    memory: 1g
+    env:
+      ELASTICSEARCH_HOSTS: https://192.168.70.20:9200
+      ELASTICSEARCH_USERNAME: kibana_system
+      ELASTICSEARCH_PASSWORD: "{{ kibana_system_password }}"
+      ELASTICSEARCH_SSL_VERIFICATIONMODE: none
+      XPACK_ENCRYPTEDSAVEDOBJECTS_ENCRYPTIONKEY: "{{ kibana_encryption_key }}"
+    ports:
+      - "5601:5601"   # pour ouvrir Kibana depuis le navigateur de la VM
+    networks:
+      - name: infra_soc
+        ipv4_address: 192.168.70.25
+  no_log: true
+
+# Le port 5601 s'ouvre avant que Kibana soit vraiment prêt,
+# donc on interroge son API de statut jusqu'à avoir une réponse 200 (2-3 min la 1re fois).
+- name: Attendre que l'API de Kibana soit prête
+  uri:
+    url: http://192.168.70.25:5601/api/status
+    user: elastic
+    password: "{{ elastic_password }}"
+    force_basic_auth: yes
+  register: kibana_reponse
+  until: kibana_reponse.status == 200
+  retries: 30
+  delay: 10
