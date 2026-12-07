@@ -1,0 +1,19 @@
+# Fichier généré par Ansible (rôle target), ne pas modifier à la main.
+
+# Les fichiers à lire sont définis par le module apache de Filebeat
+# (modules.d/apache.yml) : /var/log/apache2/access.log et error.log
+filebeat.config.modules:
+  path: ${path.config}/modules.d/*.yml
+  reload.enabled: false
+
+# Envoi direct à Elasticsearch, sans Logstash
+output.elasticsearch:
+  hosts: ["https://192.168.70.20:9200"]
+  username: "elastic"
+  password: "{{ elastic_password }}"
+  # certificat auto-signé d'Elasticsearch
+  ssl.verification_mode: none
+
+# Kibana, utilisé par filebeat setup pour charger les tableaux de bord
+setup.kibana:
+  host: "http://192.168.70.25:5601"

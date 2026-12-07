@@ -45,3 +45,15 @@
 - name: Installer Filebeat
   apt:
     deb: "/tmp/filebeat-{{ elk_version }}-amd64.deb"
+
+# Le template remplace {{ elastic_password }} par le vrai mot de passe du vault.
+# mode 0600 : seul root peut lire le fichier, puisqu'il contient le mot de passe.
+# validate : Filebeat vérifie la config avant qu'elle remplace l'ancienne.
+- name: Configuration filebeat.yml
+  template:
+    src: filebeat.yml.j2
+    dest: /etc/filebeat/filebeat.yml
+    owner: root
+    group: root
+    mode: "0600"
+    validate: filebeat test config -c %s
