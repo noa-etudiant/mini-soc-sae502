@@ -18,3 +18,8 @@
   hosts: target
   roles:
     - target
+
+- name: Attaquant (curl + nmap + cron)
+  hosts: attacker
+  roles:
+    - attacker

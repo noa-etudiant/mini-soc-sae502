@@ -1,2 +1,11 @@
 ---
-# Rôle attacker : tâches à venir
+# Rôle attacker : conteneur qui simule des attaques sur CT-target
+# CT-attacker tourne sous Alpine : les paquets s'installent avec apk (pas apt)
+
+- name: Installer curl et nmap
+  community.general.apk:
+    name:
+      - curl
+      - nmap
+    state: present
+    update_cache: yes
