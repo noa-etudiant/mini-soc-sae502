@@ -16,3 +16,23 @@
     src: attack.sh
     dest: /opt/attack.sh
     mode: "0755"
+
+# Le module cron ajoute la ligne "* * * * * /opt/attack.sh" dans la crontab de root.
+# Le "name" sert à Ansible à retrouver la ligne, pour ne pas l'ajouter 2 fois.
+- name: Lancer l'attaque toutes les minutes (cron)
+  cron:
+    name: "attaque mini-SOC"
+    minute: "*"
+    job: /opt/attack.sh
+
+# Alpine utilise crond de busybox. Comme pour Filebeat, pas de systemd ici :
+# on vérifie s'il tourne, et on le lance sinon (il passe tout seul en arrière-plan).
+- name: Vérifier si crond tourne
+  command: pgrep -x crond
+  register: crond_tourne
+  changed_when: false
+  failed_when: false
+
+- name: Démarrer crond
+  command: crond
+  when: crond_tourne.rc != 0
