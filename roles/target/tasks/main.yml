@@ -1,2 +1,26 @@
 ---
-# Rôle target : tâches à venir
+# Rôle target : serveur web cible (Apache) + agent Filebeat
+# Ici Ansible est connecté en SSH directement dans le conteneur CT-target.
+
+# procps donne les commandes ps / pgrep, pratique pour vérifier les processus
+- name: Installer Apache
+  apt:
+    name:
+      - apache2
+      - procps
+    state: present
+    update_cache: yes
+    cache_valid_time: 3600
+
+- name: Page d'accueil du serveur cible
+  copy:
+    dest: /var/www/html/index.html
+    content: |
+      <h1>CT-target</h1>
+      <p>Serveur web cible du mini-SOC (SAE 5.02)</p>
+
+# pas de systemd dans un conteneur : Ansible passe par le script /etc/init.d/apache2
+- name: Démarrer Apache
+  service:
+    name: apache2
+    state: started

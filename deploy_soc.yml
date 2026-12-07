@@ -12,3 +12,9 @@
   hosts: vm
   roles:
     - siem
+
+# ici Ansible se connecte en SSH directement dans le conteneur CT-target
+- name: Serveur cible (Apache + Filebeat)
+  hosts: target
+  roles:
+    - target
