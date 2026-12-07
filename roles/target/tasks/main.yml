@@ -57,3 +57,49 @@
     group: root
     mode: "0600"
     validate: filebeat test config -c %s
+  register: conf_filebeat
+
+# --- Module apache ---
+# "creates" : la commande n'est lancée que si apache.yml n'existe pas encore
+- name: Activer le module apache de Filebeat
+  command: filebeat modules enable apache
+  args:
+    creates: /etc/filebeat/modules.d/apache.yml
+
+# Depuis la version 8, les logs du module sont désactivés par défaut (enabled: false),
+# donc on réécrit le fichier pour les activer et indiquer où sont les logs d'Apache.
+- name: Configuration du module apache
+  copy:
+    dest: /etc/filebeat/modules.d/apache.yml
+    mode: "0644"
+    content: |
+      - module: apache
+        access:
+          enabled: true
+          var.paths: ["/var/log/apache2/access.log*"]
+        error:
+          enabled: true
+          var.paths: ["/var/log/apache2/error.log*"]
+  register: conf_module
+
+# --- Démarrage ---
+# Le paquet Filebeat ne fournit qu'un service systemd, et il n'y a pas de systemd
+# dans un conteneur. On le lance donc nous-mêmes en arrière-plan.
+
+# Si la config a changé, on arrête Filebeat pour qu'il redémarre avec la nouvelle
+- name: Arrêter Filebeat si sa configuration a changé
+  command: pkill -x filebeat
+  when: conf_filebeat.changed or conf_module.changed
+  failed_when: false
+
+# pgrep renvoie 0 si filebeat tourne, 1 sinon (ce n'est pas une erreur)
+- name: Vérifier si Filebeat tourne
+  command: pgrep -x filebeat
+  register: filebeat_tourne
+  changed_when: false
+  failed_when: false
+
+# setsid + nohup : Filebeat continue de tourner quand Ansible ferme sa connexion SSH
+- name: Démarrer Filebeat
+  shell: setsid nohup filebeat > /var/log/filebeat-console.log 2>&1 &
+  when: filebeat_tourne.rc != 0
