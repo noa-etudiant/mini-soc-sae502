@@ -24,3 +24,24 @@
   service:
     name: apache2
     state: started
+
+# --- Filebeat ---
+# Filebeat n'est pas dans les paquets Debian. On télécharge le .deb officiel d'Elastic
+# dans la même version qu'Elasticsearch (sinon il refuse de lui envoyer les logs).
+# ca-certificates est nécessaire pour télécharger en https.
+- name: Installer ca-certificates
+  apt:
+    name: ca-certificates
+    state: present
+
+# checksum : Ansible vérifie l'empreinte sha512 publiée par Elastic,
+# pour être sûr que le fichier n'a pas été modifié
+- name: Télécharger Filebeat {{ elk_version }}
+  get_url:
+    url: "https://artifacts.elastic.co/downloads/beats/filebeat/filebeat-{{ elk_version }}-amd64.deb"
+    dest: "/tmp/filebeat-{{ elk_version }}-amd64.deb"
+    checksum: "sha512:https://artifacts.elastic.co/downloads/beats/filebeat/filebeat-{{ elk_version }}-amd64.deb.sha512"
+
+- name: Installer Filebeat
+  apt:
+    deb: "/tmp/filebeat-{{ elk_version }}-amd64.deb"
