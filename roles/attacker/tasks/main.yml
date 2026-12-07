@@ -9,3 +9,10 @@
       - nmap
     state: present
     update_cache: yes
+
+# le script est dans roles/attacker/files/attack.sh
+- name: Déposer le script d'attaque
+  copy:
+    src: attack.sh
+    dest: /opt/attack.sh
+    mode: "0755"

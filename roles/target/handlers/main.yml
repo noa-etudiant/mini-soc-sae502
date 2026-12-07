@@ -1,0 +1,6 @@
+---
+# Lancé seulement si une tâche avec "notify: Redémarrer Apache" a fait un changement
+- name: Redémarrer Apache
+  service:
+    name: apache2
+    state: restarted

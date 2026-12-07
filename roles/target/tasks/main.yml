@@ -25,6 +25,23 @@
     name: apache2
     state: started
 
+# Pour que l'attaquant puisse provoquer des erreurs 500 :
+# on active les scripts CGI et on met un script qui plante exprès.
+- name: Activer les scripts CGI dans Apache
+  command: a2enmod cgid
+  args:
+    creates: /etc/apache2/mods-enabled/cgid.load
+  notify: Redémarrer Apache
+
+- name: Script CGI cassé (renvoie une erreur 500)
+  copy:
+    dest: /usr/lib/cgi-bin/erreur.cgi
+    mode: "0755"
+    content: |
+      #!/bin/sh
+      # quitte sans rien afficher : Apache répond 500 Internal Server Error
+      exit 1
+
 # --- Filebeat ---
 # Filebeat n'est pas dans les paquets Debian. On télécharge le .deb officiel d'Elastic
 # dans la même version qu'Elasticsearch (sinon il refuse de lui envoyer les logs).
