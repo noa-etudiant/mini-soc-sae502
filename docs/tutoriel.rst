@@ -73,7 +73,7 @@ Règles              Security > Rules > Detection rules (SIEM)      les 2 règle
 Alertes             Security > Alerts                              les alertes levées par les règles
 =================== ============================================== ============================================
 
-Dans Discover, choisir le Data View « Logs Apache (filebeat-*) » en haut à gauche.
+Dans Discover, choisir le Data View « Logs Apache (``filebeat-*``) » en haut à gauche.
 Quelques recherches utiles dans la barre de recherche :
 
 * ``http.response.status_code : 404`` : les pages inexistantes ;
