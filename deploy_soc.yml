@@ -23,3 +23,10 @@
   hosts: attacker
   roles:
     - attacker
+
+# CT-manager envoie lui-même les requêtes à l'API de Kibana (pas besoin de SSH)
+- name: Configuration du SOC dans Kibana (API)
+  hosts: localhost
+  connection: local
+  roles:
+    - soc_config

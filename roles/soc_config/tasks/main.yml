@@ -1,2 +1,36 @@
 ---
-# Rôle soc_config : tâches à venir
+# Rôle soc_config : configure Kibana par son API (module uri).
+# Il tourne sur CT-manager lui-même (localhost), qui envoie les requêtes à Kibana.
+# kbn-xsrf : en-tête obligatoire pour toute requête qui modifie quelque chose dans Kibana.
+
+# --- Data View ---
+# Le Data View dit à Kibana quels index lire (filebeat-*) et quel champ contient la date.
+# On lui donne un id fixe "filebeat" pour pouvoir vérifier s'il existe déjà.
+
+- name: Vérifier si le Data View filebeat existe
+  uri:
+    url: http://192.168.70.25:5601/api/data_views/data_view/filebeat
+    user: elastic
+    password: "{{ elastic_password }}"
+    force_basic_auth: yes
+    status_code: [200, 404]
+  register: dataview
+
+- name: Créer le Data View filebeat-*
+  uri:
+    url: http://192.168.70.25:5601/api/data_views/data_view
+    method: POST
+    user: elastic
+    password: "{{ elastic_password }}"
+    force_basic_auth: yes
+    headers:
+      kbn-xsrf: "true"
+    body_format: json
+    body:
+      data_view:
+        id: filebeat
+        title: "filebeat-*"
+        name: "Logs Apache (filebeat-*)"
+        timeFieldName: "@timestamp"
+  when: dataview.status == 404
+  changed_when: true
