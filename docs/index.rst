@@ -13,6 +13,7 @@ Tout se lance avec deux commandes : ``bootstrap.sh`` puis le playbook ``deploy_s
    :maxdepth: 2
    :caption: Sommaire
 
+   tutoriel
    architecture
    installation
    roles
