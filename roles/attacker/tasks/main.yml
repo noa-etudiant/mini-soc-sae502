@@ -7,6 +7,9 @@
     name:
       - curl
       - nmap
+      # sur Alpine, le moteur de scripts de Nmap (NSE) et les scripts sont à part
+      - nmap-nselibs
+      - nmap-scripts
     state: present
     update_cache: yes
 

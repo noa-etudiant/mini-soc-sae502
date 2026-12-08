@@ -17,6 +17,7 @@ curl -s -o /dev/null "http://$CIBLE/cgi-bin/erreur.cgi"
 # 3. Scan Nmap des ports 22 et 80.
 # Le script http-title fait une requête sur Apache avec le User-Agent
 # "Nmap Scripting Engine", qui se retrouve dans les logs.
-nmap -sV -p 22,80 --script http-title "$CIBLE" > /dev/null
+# La sortie va dans attack.log pour pouvoir vérifier que le scan a bien marché.
+nmap -sV -p 22,80 --script http-title "$CIBLE" >> /var/log/attack.log 2>&1
 
 echo "$(date) : fin de l'attaque" >> /var/log/attack.log
