@@ -102,21 +102,24 @@ attendues. Pour arrêter les attaques, voir la partie dépannage.
 6. Problèmes courants
 ---------------------
 
-=============================================== =============================================================
-Symptôme                                        Solution
-=============================================== =============================================================
-``Error response from daemon: container ...     La VM a redémarré et CT-manager est arrêté :
-is not running``                                ``sudo ./bootstrap.sh``
-``Attempting to decrypt but no vault secrets    Il manque ``--ask-vault-pass`` (et ``-it``) à la commande.
-found``
-Plus de nouveaux logs dans Kibana après un      Apache, Filebeat ou crond ne tournent plus dans les
-redémarrage de la VM                            conteneurs : relancer le playbook.
-Kibana ne s'ouvre pas tout de suite             Il met 1 à 3 minutes à démarrer. Attendre puis recharger.
-Une règle affiche « Failed » une fois           Souvent une recherche trop lente quand la VM est chargée.
-                                                Si l'exécution suivante est « Succeeded », rien à faire.
-Le playbook échoue sur une tâche                Lire le message en rouge (``fatal``). Le relancer avec
-                                                ``-v`` à la fin donne plus de détails.
-=============================================== =============================================================
+**« container ... is not running »**
+   La VM a redémarré et CT-manager est arrêté : ``sudo ./bootstrap.sh``.
+
+**« Attempting to decrypt but no vault secrets found »**
+   Il manque ``--ask-vault-pass`` (et ``-it``) à la commande.
+
+**Plus de nouveaux logs dans Kibana après un redémarrage de la VM**
+   Apache, Filebeat ou crond ne tournent plus dans les conteneurs : relancer le playbook.
+
+**Kibana ne s'ouvre pas tout de suite**
+   Il met 1 à 3 minutes à démarrer. Attendre puis recharger la page.
+
+**Une règle affiche « Failed » une fois**
+   Souvent une recherche trop lente quand la VM est chargée. Si l'exécution suivante
+   est « Succeeded », il n'y a rien à faire.
+
+**Le playbook échoue sur une tâche**
+   Lire le message en rouge (``fatal``). Le relancer avec ``-v`` à la fin donne plus de détails.
 
 7. Opérations courantes
 -----------------------
