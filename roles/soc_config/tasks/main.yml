@@ -112,3 +112,43 @@
       enabled: true
   when: regle_404.status == 404
   changed_when: true
+
+# --- Règle de détection : scan Nmap ---
+# Règle de type "query" (requête simple) : chaque log qui correspond crée une alerte.
+# Les scripts de Nmap envoient le User-Agent "Mozilla/5.0 (compatible; Nmap Scripting Engine; ...)".
+# Gravité plus haute que les 404 : un scan est clairement une reconnaissance d'attaquant.
+
+- name: Vérifier si la règle Nmap existe
+  uri:
+    url: http://192.168.70.25:5601/api/detection_engine/rules?rule_id=soc-scan-nmap
+    user: elastic
+    password: "{{ elastic_password }}"
+    force_basic_auth: yes
+    status_code: [200, 404]
+  register: regle_nmap
+
+- name: Créer la règle de détection Nmap
+  uri:
+    url: http://192.168.70.25:5601/api/detection_engine/rules
+    method: POST
+    user: elastic
+    password: "{{ elastic_password }}"
+    force_basic_auth: yes
+    headers:
+      kbn-xsrf: "true"
+    body_format: json
+    body:
+      rule_id: soc-scan-nmap
+      name: "Scan Nmap détecté (User-Agent)"
+      description: "Une requête sur CT-target porte la signature Nmap Scripting Engine dans son User-Agent."
+      type: query
+      index: ["filebeat-*"]
+      language: kuery
+      query: "user_agent.original : *Nmap*"
+      interval: 1m
+      from: now-2m
+      severity: high
+      risk_score: 73
+      enabled: true
+  when: regle_nmap.status == 404
+  changed_when: true
