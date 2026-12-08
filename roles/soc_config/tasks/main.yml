@@ -34,3 +34,37 @@
         timeFieldName: "@timestamp"
   when: dataview.status == 404
   changed_when: true
+
+# --- Dashboard ---
+# Le fichier dashboard_apache.ndjson est au format d'export de Kibana :
+# une ligne = un objet (4 graphiques + le dashboard qui les assemble).
+# Même principe : on vérifie d'abord si le dashboard existe déjà.
+
+- name: Vérifier si le dashboard Apache existe
+  uri:
+    url: http://192.168.70.25:5601/api/saved_objects/dashboard/dashboard-apache
+    user: elastic
+    password: "{{ elastic_password }}"
+    force_basic_auth: yes
+    status_code: [200, 404]
+  register: dashboard
+
+# l'API d'import attend un envoi de fichier (comme un formulaire web)
+- name: Importer le dashboard Apache
+  uri:
+    url: http://192.168.70.25:5601/api/saved_objects/_import?overwrite=true
+    method: POST
+    user: elastic
+    password: "{{ elastic_password }}"
+    force_basic_auth: yes
+    headers:
+      kbn-xsrf: "true"
+    body_format: form-multipart
+    body:
+      file:
+        filename: "{{ role_path }}/files/dashboard_apache.ndjson"
+        mime_type: application/ndjson
+  register: import_dashboard
+  failed_when: not import_dashboard.json.success
+  when: dashboard.status == 404
+  changed_when: true
