@@ -13,10 +13,10 @@
     state: present
     update_cache: yes
 
-# le script est dans roles/attacker/files/attack.sh
+# template (et pas copy) car l'IP de la cible vient de la variable ip_target
 - name: Déposer le script d'attaque
-  copy:
-    src: attack.sh
+  template:
+    src: attack.sh.j2
     dest: /opt/attack.sh
     mode: "0755"
 
@@ -25,7 +25,7 @@
 - name: Lancer l'attaque toutes les minutes (cron)
   cron:
     name: "attaque mini-SOC"
-    minute: "*"
+    minute: "{{ frequence_attaque }}"
     job: /opt/attack.sh
 
 # Alpine utilise crond de busybox. Comme pour Filebeat, pas de systemd ici :

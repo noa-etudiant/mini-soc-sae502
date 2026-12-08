@@ -8,7 +8,7 @@ filebeat.config.modules:
 
 # Envoi direct à Elasticsearch, sans Logstash
 output.elasticsearch:
-  hosts: ["https://192.168.70.20:9200"]
+  hosts: ["{{ es_url }}"]
   username: "elastic"
   password: "{{ elastic_password }}"
   # certificat auto-signé d'Elasticsearch
@@ -16,4 +16,4 @@ output.elasticsearch:
 
 # Kibana, utilisé par filebeat setup pour charger les tableaux de bord
 setup.kibana:
-  host: "http://192.168.70.25:5601"
+  host: "{{ kibana_url }}"

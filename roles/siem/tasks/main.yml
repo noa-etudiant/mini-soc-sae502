@@ -12,16 +12,16 @@
     hostname: CT-elasticsearch
     image: "docker.elastic.co/elasticsearch/elasticsearch:{{ elk_version }}"
     restart_policy: unless-stopped
-    memory: 2g                        # limite de RAM du conteneur
+    memory: "{{ es_memoire }}"           # limite de RAM du conteneur
     env:
       ELASTIC_PASSWORD: "{{ elastic_password }}"
-      ES_JAVA_OPTS: "-Xms1g -Xmx1g"   # mémoire de Java, la moitié de la limite
+      ES_JAVA_OPTS: "{{ es_java_opts }}"
     volumes:
       - es-config:/usr/share/elasticsearch/config
       - es-data:/usr/share/elasticsearch/data
     networks:
-      - name: infra_soc
-        ipv4_address: 192.168.70.20
+      - name: "{{ reseau_soc }}"
+        ipv4_address: "{{ ip_elasticsearch }}"
   no_log: true   # pour ne pas afficher le mot de passe dans le terminal
 
 # Elasticsearch met environ 1 minute à démarrer.
@@ -29,7 +29,7 @@
 # validate_certs: no car le certificat est auto-signé.
 - name: Attendre qu'Elasticsearch réponde
   uri:
-    url: https://192.168.70.20:9200
+    url: "{{ es_url }}"
     user: elastic
     password: "{{ elastic_password }}"
     force_basic_auth: yes
@@ -46,7 +46,7 @@
 # 200 = mot de passe déjà bon, 401 = il faut le définir.
 - name: Tester la connexion avec kibana_system
   uri:
-    url: https://192.168.70.20:9200/_security/_authenticate
+    url: "{{ es_url }}/_security/_authenticate"
     user: kibana_system
     password: "{{ kibana_system_password }}"
     force_basic_auth: yes
@@ -58,7 +58,7 @@
 # Seulement si le test a échoué : comme ça, au 2e lancement on ne refait rien.
 - name: Définir le mot de passe de kibana_system
   uri:
-    url: https://192.168.70.20:9200/_security/user/kibana_system/_password
+    url: "{{ es_url }}/_security/user/kibana_system/_password"
     method: POST
     user: elastic
     password: "{{ elastic_password }}"
@@ -80,25 +80,25 @@
     hostname: CT-kibana
     image: "docker.elastic.co/kibana/kibana:{{ elk_version }}"
     restart_policy: unless-stopped
-    memory: 1g
+    memory: "{{ kibana_memoire }}"
     env:
-      ELASTICSEARCH_HOSTS: https://192.168.70.20:9200
+      ELASTICSEARCH_HOSTS: "{{ es_url }}"
       ELASTICSEARCH_USERNAME: kibana_system
       ELASTICSEARCH_PASSWORD: "{{ kibana_system_password }}"
       ELASTICSEARCH_SSL_VERIFICATIONMODE: none
       XPACK_ENCRYPTEDSAVEDOBJECTS_ENCRYPTIONKEY: "{{ kibana_encryption_key }}"
     ports:
-      - "5601:5601"   # pour ouvrir Kibana depuis le navigateur de la VM
+      - "{{ kibana_port }}:5601"   # pour ouvrir Kibana depuis le navigateur de la VM
     networks:
-      - name: infra_soc
-        ipv4_address: 192.168.70.25
+      - name: "{{ reseau_soc }}"
+        ipv4_address: "{{ ip_kibana }}"
   no_log: true
 
 # Le port 5601 s'ouvre avant que Kibana soit vraiment prêt,
 # donc on interroge son API de statut jusqu'à avoir une réponse 200 (2-3 min la 1re fois).
 - name: Attendre que l'API de Kibana soit prête
   uri:
-    url: http://192.168.70.25:5601/api/status
+    url: "{{ kibana_url }}/api/status"
     user: elastic
     password: "{{ elastic_password }}"
     force_basic_auth: yes

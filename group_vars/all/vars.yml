@@ -1,9 +1,37 @@
-# Variables communes à tous les rôles
+# Variables communes à tous les rôles.
+# Pour changer le comportement du déploiement, on modifie ces valeurs, pas les tâches.
 
+# --- Mots de passe ---
 # les vrais mots de passe sont dans vault.yml (chiffré avec ansible-vault)
 elastic_password: "{{ vault_elastic_password }}"
 kibana_system_password: "{{ vault_kibana_system_password }}"
 kibana_encryption_key: "{{ vault_kibana_encryption_key }}"
 
+# --- Réseau Docker ---
+# (bootstrap.sh crée aussi ce réseau avec les mêmes valeurs, pour démarrer CT-manager)
+reseau_soc: infra_soc
+sous_reseau: 192.168.70.0/24
+passerelle: 192.168.70.1
+ip_elasticsearch: 192.168.70.20
+ip_kibana: 192.168.70.25
+ip_target: 192.168.70.30
+ip_attacker: 192.168.70.40
+
+# --- Stack Elastic ---
 # même version pour Elasticsearch, Kibana et Filebeat (sinon ils refusent de se parler)
 elk_version: "8.17.0"
+es_memoire: 2g                     # limite de RAM du conteneur Elasticsearch
+es_java_opts: "-Xms1g -Xmx1g"      # mémoire de Java, la moitié de la limite
+kibana_memoire: 1g
+kibana_port: 5601                  # port ouvert sur la VM pour le navigateur
+
+# adresses construites à partir des variables du dessus
+es_url: "https://{{ ip_elasticsearch }}:9200"
+kibana_url: "http://{{ ip_kibana }}:5601"
+
+# --- Détection ---
+seuil_404: 10                      # nombre d'erreurs 404 par IP qui déclenche une alerte
+fenetre_detection: 2m              # période regardée par les règles à chaque exécution
+
+# --- Attaque simulée ---
+frequence_attaque: "*"             # champ "minute" du cron : "*" = toutes les minutes, "*/5" = toutes les 5 min

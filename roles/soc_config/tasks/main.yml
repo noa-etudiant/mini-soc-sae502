@@ -9,7 +9,7 @@
 
 - name: Vérifier si le Data View filebeat existe
   uri:
-    url: http://192.168.70.25:5601/api/data_views/data_view/filebeat
+    url: "{{ kibana_url }}/api/data_views/data_view/filebeat"
     user: elastic
     password: "{{ elastic_password }}"
     force_basic_auth: yes
@@ -18,7 +18,7 @@
 
 - name: Créer le Data View filebeat-*
   uri:
-    url: http://192.168.70.25:5601/api/data_views/data_view
+    url: "{{ kibana_url }}/api/data_views/data_view"
     method: POST
     user: elastic
     password: "{{ elastic_password }}"
@@ -42,7 +42,7 @@
 
 - name: Vérifier si le dashboard Apache existe
   uri:
-    url: http://192.168.70.25:5601/api/saved_objects/dashboard/dashboard-apache
+    url: "{{ kibana_url }}/api/saved_objects/dashboard/dashboard-apache"
     user: elastic
     password: "{{ elastic_password }}"
     force_basic_auth: yes
@@ -52,7 +52,7 @@
 # l'API d'import attend un envoi de fichier (comme un formulaire web)
 - name: Importer le dashboard Apache
   uri:
-    url: http://192.168.70.25:5601/api/saved_objects/_import?overwrite=true
+    url: "{{ kibana_url }}/api/saved_objects/_import?overwrite=true"
     method: POST
     user: elastic
     password: "{{ elastic_password }}"
@@ -77,7 +77,7 @@
 
 - name: Vérifier si la règle 404 existe
   uri:
-    url: http://192.168.70.25:5601/api/detection_engine/rules?rule_id=soc-trop-de-404
+    url: "{{ kibana_url }}/api/detection_engine/rules?rule_id=soc-trop-de-404"
     user: elastic
     password: "{{ elastic_password }}"
     force_basic_auth: yes
@@ -86,7 +86,7 @@
 
 - name: Créer la règle de détection 404
   uri:
-    url: http://192.168.70.25:5601/api/detection_engine/rules
+    url: "{{ kibana_url }}/api/detection_engine/rules"
     method: POST
     user: elastic
     password: "{{ elastic_password }}"
@@ -97,16 +97,16 @@
     body:
       rule_id: soc-trop-de-404
       name: "Trop d'erreurs 404 (recherche de pages cachées)"
-      description: "Une même IP a provoqué au moins 10 erreurs 404 en 2 minutes sur CT-target."
+      description: "Une même IP a provoqué au moins {{ seuil_404 }} erreurs 404 en {{ fenetre_detection }} sur CT-target."
       type: threshold
       index: ["filebeat-*"]
       language: kuery
       query: "http.response.status_code : 404"
       threshold:
         field: ["source.ip"]   # on compte par adresse IP
-        value: 10
+        value: "{{ seuil_404 | int }}"   # | int : l'API veut un nombre, pas du texte
       interval: 1m             # la règle tourne toutes les minutes
-      from: now-2m             # sur les 2 dernières minutes
+      from: "now-{{ fenetre_detection }}"   # sur les dernières minutes (fenetre_detection)
       severity: medium
       risk_score: 47
       enabled: true
@@ -120,7 +120,7 @@
 
 - name: Vérifier si la règle Nmap existe
   uri:
-    url: http://192.168.70.25:5601/api/detection_engine/rules?rule_id=soc-scan-nmap
+    url: "{{ kibana_url }}/api/detection_engine/rules?rule_id=soc-scan-nmap"
     user: elastic
     password: "{{ elastic_password }}"
     force_basic_auth: yes
@@ -129,7 +129,7 @@
 
 - name: Créer la règle de détection Nmap
   uri:
-    url: http://192.168.70.25:5601/api/detection_engine/rules
+    url: "{{ kibana_url }}/api/detection_engine/rules"
     method: POST
     user: elastic
     password: "{{ elastic_password }}"
@@ -146,7 +146,7 @@
       language: kuery
       query: "user_agent.original : *Nmap*"
       interval: 1m
-      from: now-2m
+      from: "now-{{ fenetre_detection }}"
       severity: high
       risk_score: 73
       enabled: true
